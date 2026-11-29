@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumble Yard — Physics Sandbox</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b3138; font-family: system-ui, -apple-system, sans-serif; }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  /* ---- toolbar ---- */
+  #toolbar {
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    background: linear-gradient(#3a4149, #2b3138); color: #e8ecf0; flex: none;
+    border-bottom: 2px solid #1c2126; z-index: 5;
+  }
+  #logo { font-weight: 800; font-size: 19px; letter-spacing: 0.5px; color: #ffd76a; margin-right: 8px; white-space: nowrap; }
+  #logo small { display: block; font-size: 10px; font-weight: 600; color: #9aa5b1; letter-spacing: 1px; }
+  .tool {
+    display: flex; flex-direction: column; align-items: center; min-width: 54px;
+    padding: 5px 4px 4px; border-radius: 8px; border: 1px solid #565f6a;
+    background: #414a55; color: #e8ecf0; cursor: pointer; font-family: inherit;
+  }
+  .tool:hover { background: #4d5866; }
+  .tool.active { background: #ffd76a; color: #2b2410; border-color: #ffd76a; }
+  .t-ico { font-size: 17px; line-height: 1.1; }
+  .t-label { font-size: 11px; font-weight: 700; }
+  .t-key { font-size: 9px; color: #9aa5b1; }
+  .tool.active .t-key { color: #6b5a1e; }
+  #tool-hint { margin-left: 10px; font-size: 12.5px; color: #c8d0d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* ---- main row ---- */
+  #stage { display: flex; flex: 1; min-height: 0; }
+  #canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #1c2126; min-width: 0; }
+  #game { display: block; background: #8ec8ee; touch-action: none; }
+  /* ---- challenge panel ---- */
+  #challenges {
+    width: 248px; flex: none; background: #f2ede2; padding: 12px; overflow-y: auto;
+    border-left: 2px solid #d8cdb2;
+  }
+  #challenges h2 { margin: 2px 0 4px; font-size: 16px; color: #3a3126; }
+  #challenges .panel-sub { font-size: 12px; color: #7a6f5c; margin: 0 0 10px; }
+  .challenge {
+    background: #fffdf6; border: 1px solid #d8cdb2; border-radius: 10px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .challenge.done { border-color: #7ec850; background: #f2f9ec; }
+  .ch-head { display: flex; align-items: center; gap: 6px; }
+  .ch-icon { font-size: 18px; }
+  .ch-name { font-weight: 800; font-size: 14px; color: #3a3126; }
+  .ch-stars { margin-left: auto; color: #e8a83c; font-size: 14px; letter-spacing: 1px; }
+  .ch-hint { font-size: 12px; color: #6b5f4c; margin: 6px 0 8px; line-height: 1.45; }
+  .ch-test {
+    width: 100%; padding: 7px; border: none; border-radius: 7px; cursor: pointer;
+    background: #2f7d2f; color: #fff; font-weight: 800; font-size: 13px; font-family: inherit;
+  }
+  .ch-test:hover { background: #359135; }
+  .ch-status { font-size: 12px; font-weight: 700; color: #2f7d2f; margin-top: 6px; min-height: 14px; }
+  /* ---- HUD ---- */
+  #hud {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; flex: none;
+    background: #2b3138; color: #e8ecf0; font-size: 13px; border-top: 2px solid #1c2126;
+  }
+  #hud .stat { font-weight: 800; }
+  #hud .stat b { color: #ffd76a; }
+  #hud button {
+    padding: 6px 11px; border-radius: 7px; border: 1px solid #565f6a; cursor: pointer;
+    background: #414a55; color: #e8ecf0; font-weight: 700; font-size: 12.5px; font-family: inherit;
+  }
+  #hud button:hover { background: #4d5866; }
+  #hud-msg { color: #ffd76a; font-weight: 600; margin-left: 4px; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="toolbar">
+    <div id="logo">🏗️ TUMBLE YARD<small>PHYSICS SANDBOX</small></div>
+    <span id="tool-hint"></span>
+  </header>
+  <div id="stage">
+    <div id="canvas-wrap">
+      <canvas id="game" aria-label="Tumble Yard: build structures with beams, wheels and motors, then test them against challenges"></canvas>
+    </div>
+    <aside id="challenges">
+      <h2>🎯 Challenges</h2>
+      <p class="panel-sub">Build, then press TEST. Stars are scored by bolts spent.</p>
+    </aside>
+  </div>
+  <footer id="hud">
+    <span class="stat">Bolts <b id="hud-bolts">🔩 240</b></span>
+    <span class="stat">Score <b id="hud-score">★ 0</b></span>
+    <span id="hud-parts">Parts 0 · Smashed 0</span>
+    <button id="btn-pause">⏸ Pause</button>
+    <button id="btn-crane">🔨 Wrecking ball</button>
+    <button id="btn-snap">🧲 Snap ON</button>
+    <button id="btn-mute">🔊 Sound</button>
+    <button id="btn-clear">🗑 Clear</button>
+    <span id="hud-msg"></span>
+  </footer>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
